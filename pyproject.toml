@@ -3,7 +3,7 @@ name = "commitrad"
 version = "0.1.0"
 description = "Predict risky commits and developer strain from git history."
 readme = "README.md"
-requires-python = ">=3.11,<3.12"
+requires-python = ">=3.11,<3.13"
 dependencies = [
     "pydriller>=2.6",
     "pyarrow>=15",
