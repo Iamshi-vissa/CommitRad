@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import gzip
 import json
+import os
 import re
 import subprocess
 import threading
@@ -45,12 +46,25 @@ class RepoTooLarge(ValueError):
     pass
 
 
+def _data_root() -> Path:
+    """Where clones, cached results and the DuckDB file are written.
+
+    ``COMMITRAD_DATA_DIR`` wins; on Vercel (``VERCEL`` is set) only ``/tmp`` is writable.
+    """
+    if override := os.environ.get("COMMITRAD_DATA_DIR"):
+        return Path(override)
+    return Path("/tmp/commitrad") if os.environ.get("VERCEL") else Path("data")
+
+
+DATA_ROOT = _data_root()
+
+
 @dataclass(frozen=True)
 class Settings:
-    data_dir: Path = Path("data/api")
+    data_dir: Path = DATA_ROOT / "api"
     model_dir: Path = Path("models")
     strain_config: Path = Path("config/strain.toml")
-    db_path: Path = Path("data/commitrad.duckdb")
+    db_path: Path = DATA_ROOT / "commitrad.duckdb"
     allowed_hosts: frozenset[str] = frozenset({"github.com", "gitlab.com", "codeberg.org"})
     allow_local: bool = False  # tests only: accept local directories
     timeout_seconds: float = 120.0

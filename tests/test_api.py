@@ -136,6 +136,15 @@ def test_timeout_is_504(settings: Settings, monkeypatch: pytest.MonkeyPatch) -> 
     assert res.status_code == 504 and "retry" in res.json()["detail"]
 
 
+def test_missing_git_is_503(settings: Settings, monkeypatch: pytest.MonkeyPatch) -> None:
+    def no_git(url: str, s: Settings) -> dict[str, Any]:
+        raise FileNotFoundError(2, "No such file or directory", "git")
+
+    monkeypatch.setattr(api_module, "analyze_repo", no_git)
+    res = get(TestClient(create_app(settings)), repo="https://github.com/a/b")
+    assert res.status_code == 503 and "git" in res.json()["detail"]
+
+
 def test_snapshot_served_without_cloning(
     settings: Settings, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

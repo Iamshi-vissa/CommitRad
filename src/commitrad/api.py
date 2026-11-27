@@ -102,6 +102,14 @@ def create_app(
             raise HTTPException(status_code=504, detail=detail) from exc
         except subprocess.TimeoutExpired as exc:
             raise HTTPException(status_code=504, detail="Cloning the repository timed out") from exc
+        except FileNotFoundError as exc:
+            if exc.filename != "git":
+                raise
+            detail = (
+                "Live analysis needs git, which is not installed on this server. "
+                "Pre-computed repositories still work."
+            )
+            raise HTTPException(status_code=503, detail=detail) from exc
         except subprocess.CalledProcessError as exc:
             detail = "Could not clone the repository (does it exist and is it public?)"
             raise HTTPException(status_code=502, detail=detail) from exc
